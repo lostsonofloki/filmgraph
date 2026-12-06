@@ -8,6 +8,11 @@ name: Supabase Keep-Alive
 # this is deliberately not the only trigger: `api/supabase-keepalive.js` runs the same
 # ping from Vercel crons, which are tied to the deployment rather than to repo activity.
 #
+# When GitHub emails that this workflow was disabled for inactivity, a repo admin must
+# click Enable workflow on:
+#   https://github.com/lostsonofloki/filmgraph/actions/workflows/supabase-keepalive.yml
+# The enable API is usually 403 for bots/`gh`; Vercel Cron remains the live ping until then.
+#
 # A run with neither database credentials nor CRON_SECRET fails. Exiting green in that
 # state hid a job that never touched Postgres.
 

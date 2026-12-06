@@ -216,6 +216,22 @@ Vercel side is three separate daily entries instead of one `0 1,9,17 * * *` expr
 GitHub Actions is the second trigger because GitHub disables scheduled workflows after 60
 days of repository inactivity, while Vercel Cron is tied to the deployment.
 
+#### Re-enable after GitHub disables the schedule
+
+GitHub automatically disables scheduled workflows (state `disabled_inactivity`) when a
+repository has no activity for 60 days. Agents and the `gh` CLI usually cannot flip that
+back on — the Actions API returns 403 for the enable endpoint. A repo admin must:
+
+1. Open [Actions → Supabase Keep-Alive](https://github.com/lostsonofloki/filmgraph/actions/workflows/supabase-keepalive.yml).
+2. Click **Enable workflow** (banner at the top of the workflow page).
+3. Optionally click **Run workflow** once to confirm the job can start.
+4. Also re-enable **AI Model Health** if its schedule was disabled the same way
+   (`actions/workflows/ai-model-health.yml`).
+
+Any merge or push to the default branch resets the 60-day inactivity clock. Vercel Cron
+keeps pinging while the GitHub schedule is off, so a disabled Actions workflow alone does
+not pause Supabase — but restore the backup schedule when you see the email.
+
 Only a query that reaches Postgres counts. `/auth/v1/health` returns 200 without touching
 the database, and a PostgREST `PGRST205` (missing table) is answered from the schema cache
 the same way. The ping is a real table read. It tries `keepalive_heartbeat`, then

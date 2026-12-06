@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🔧 Operations
 
+- **Documented re-enabling Supabase Keep-Alive after GitHub inactivity disable**
+  - GitHub sets scheduled workflows to `disabled_inactivity` after 60 days without repo activity. `gh workflow enable` / the enable API return 403 for this integration, so a repo admin must click **Enable workflow** on the Actions page.
+  - README and the workflow file now spell out that step (and that Vercel Cron keeps the Free-plan ping alive while Actions is off).
+
 - **Supabase keep-alive is deployed and reaching Postgres**
   - Production `GET /api/supabase-keepalive` requires `Authorization: Bearer $CRON_SECRET`. `CRON_SECRET` is set in Vercel Production. An unauthenticated caller gets 401 and the route does not query the database.
   - Each run performs 3 cheap PostgREST reads. Vercel Cron is the live scheduler at 01:00, 09:00, and 17:00 UTC. Verified on `https://filmgraph.app`: `ok: true`, `table: upc_cache`, `reads: 3`. `keepalive_heartbeat` is not in the schema, so the ping fails over to `upc_cache`.
