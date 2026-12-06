@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Playwright CI installs without a lockfile**
   - `.github/workflows/playwright.yml` now runs `npm install` instead of `npm ci`. `package-lock.json` is gitignored, so `npm ci` failed every PR/main run before any tests executed.
+  - Auth-gated specs skip cleanly when `TEST_USER_EMAIL` / `TEST_USER_PASSWORD` secrets are unset. Search specs match the live `Search...` placeholder (was stale `Search movies`). Login helpers use field labels instead of outdated placeholders.
 
 - **Documented re-enabling Supabase Keep-Alive after GitHub inactivity disable**
   - GitHub sets scheduled workflows to `disabled_inactivity` after 60 days without repo activity. `gh workflow enable` / the enable API return 403 for this integration, so a repo admin must click **Enable workflow** on the Actions page.
