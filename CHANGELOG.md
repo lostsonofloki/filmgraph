@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🔧 Operations
 
+- **Playwright CI installs without a lockfile**
+  - `.github/workflows/playwright.yml` now runs `npm install` instead of `npm ci`. `package-lock.json` is gitignored, so `npm ci` failed every PR/main run before any tests executed.
+
 - **Documented re-enabling Supabase Keep-Alive after GitHub inactivity disable**
   - GitHub sets scheduled workflows to `disabled_inactivity` after 60 days without repo activity. `gh workflow enable` / the enable API return 403 for this integration, so a repo admin must click **Enable workflow** on the Actions page.
   - README and the workflow file now spell out that step (and that Vercel Cron keeps the Free-plan ping alive while Actions is off).
