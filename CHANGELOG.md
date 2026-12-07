@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🐛 Fixed
 
+- **Playwright CI installs without a lockfile**
+  - `.github/workflows/playwright.yml` now runs `npm install` instead of `npm ci` because `package-lock.json` is gitignored. Auth-gated specs skip when `TEST_USER_*` secrets are unset; search/login selectors match the live UI.
+
 - **Barcode ownership can no longer attach to the wrong film**
   - Scanning a UPC now auto-runs lookup, and saving requires a matching lookup result so Disc B cannot write onto Movie A.
 
