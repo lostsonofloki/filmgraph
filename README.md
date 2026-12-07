@@ -246,12 +246,33 @@ URL and anon key are the existing `SUPABASE_URL` / `VITE_SUPABASE_URL` and
 Verified on production: an authenticated call returned `ok: true` with 3 reads of
 `upc_cache`. `keepalive_heartbeat` is not in the schema, so the ping uses `upc_cache`.
 
-The GitHub Actions job prefers its own `SUPABASE_URL` and `SUPABASE_ANON_KEY` repository
-secrets and queries PostgREST directly. If those are unset but `CRON_SECRET` is set to the
-same value as Vercel, the job calls `https://filmgraph.app/api/supabase-keepalive` instead.
-Those GitHub secrets are still unset, so that job **fails closed** and does not query
-Postgres. Vercel Cron is the scheduler that is live. A green run that never touched
-Postgres is how the previous daily schedule missed the pause warning.
+#### GitHub Actions secrets (required for the backup job)
+
+The workflow hardcodes `KEEPALIVE_URL=https://filmgraph.app/api/supabase-keepalive`. It
+still needs a repository secret so the call can authenticate. Without that secret the job
+exits `not-configured` (exit 1) and never touches Postgres — which is the failure you see
+after re-enabling the workflow.
+
+**Cheapest fix (recommended):**
+
+1. Open [Vercel → filmgraph → Settings → Environment Variables](https://vercel.com) (Production).
+2. Copy the value of `CRON_SECRET` (do not commit it; do not paste it into issues/PRs).
+3. Open [GitHub → Settings → Secrets and variables → Actions](https://github.com/lostsonofloki/filmgraph/settings/secrets/actions).
+4. Create a repository secret named exactly `CRON_SECRET` with that same value.
+5. Re-run [Actions → Supabase Keep-Alive](https://github.com/lostsonofloki/filmgraph/actions/workflows/supabase-keepalive.yml) → **Run workflow**.
+
+**Alternative (direct PostgREST, no hop through the website):**
+
+| GitHub secret | Copy from |
+| --- | --- |
+| `SUPABASE_URL` | Vercel `SUPABASE_URL` or `VITE_SUPABASE_URL`, or Supabase Project Settings → API → Project URL |
+| `SUPABASE_ANON_KEY` | Vercel `SUPABASE_ANON_KEY` / `VITE_SUPABASE_ANON_KEY`, or Supabase anon `public` key |
+| `SUPABASE_SERVICE_ROLE_KEY` (optional) | Only if you want heartbeat timestamp writes |
+
+The job prefers `SUPABASE_URL` + `SUPABASE_ANON_KEY` when both are set; otherwise it uses
+`KEEPALIVE_URL` + `CRON_SECRET`. Those GitHub secrets are still unset until you add them,
+so the Actions job **fails closed**. Vercel Cron is the scheduler that is live. A green
+run that never touched Postgres is how the previous daily schedule missed the pause warning.
 
 Optionally set `SUPABASE_SERVICE_ROLE_KEY` to also record each ping's timestamp once the
 `keepalive_heartbeat` migration is applied. That write is bookkeeping; the reads are what

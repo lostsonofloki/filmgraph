@@ -1053,7 +1053,7 @@ User Query → Groq LPU (llama-3.3-70b-versatile) → Genre IDs (300-600ms)
 ### Known Limitations
 
 - Pausing is only guaranteed to stop on the Pro plan; paid projects are never auto-paused. Supabase does not publish the exact request threshold, only that a few database requests each day is typically enough.
-- GitHub Actions (`05:15`, `13:15`, `21:15` UTC) fails closed until repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` (or `CRON_SECRET`) are set. Vercel Cron is the scheduler that is live.
+- GitHub Actions (`05:15`, `13:15`, `21:15` UTC) fails closed until repository secret `CRON_SECRET` (same value as Vercel Production) is set, or until `SUPABASE_URL` + `SUPABASE_ANON_KEY` are set for a direct PostgREST ping. `KEEPALIVE_URL` is already hardcoded in the workflow. Vercel Cron is the scheduler that is live.
 - Applying the heartbeat migration remains a manual step. Production reads `upc_cache` because `keepalive_heartbeat` is not in the schema, and heartbeat recording is skipped (fail-soft).
 
 ---

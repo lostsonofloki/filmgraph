@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🔧 Operations
 
+- **GitHub Keep-Alive `not-configured` points at the missing `CRON_SECRET` secret**
+  - Re-enabled Actions runs fail because `KEEPALIVE_URL` is hardcoded but repository secrets `CRON_SECRET` / `SUPABASE_*` are empty. Production still returns 401 without a bearer token, confirming Vercel has `CRON_SECRET`.
+  - Cheapest unblock: copy Vercel Production `CRON_SECRET` into GitHub → Settings → Secrets and variables → Actions as `CRON_SECRET`, then re-run the workflow.
+  - Script + README + workflow comments now spell that next step when only `KEEPALIVE_URL` is present.
+
 - **Playwright CI installs without a lockfile**
   - `.github/workflows/playwright.yml` now runs `npm install` instead of `npm ci`. `package-lock.json` is gitignored, so `npm ci` failed every PR/main run before any tests executed.
   - Auth-gated specs skip cleanly when `TEST_USER_EMAIL` / `TEST_USER_PASSWORD` secrets are unset. Search specs match the live `Search...` placeholder (was stale `Search movies`). Login helpers use field labels instead of outdated placeholders.

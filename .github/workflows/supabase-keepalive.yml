@@ -15,6 +15,14 @@ name: Supabase Keep-Alive
 #
 # A run with neither database credentials nor CRON_SECRET fails. Exiting green in that
 # state hid a job that never touched Postgres.
+#
+# Required GitHub Actions secret (cheapest path — KEEPALIVE_URL is already hardcoded below):
+#   CRON_SECRET  = same value as Vercel Production env var CRON_SECRET
+#     Settings → Secrets and variables → Actions → New repository secret
+# Optional alternative (direct PostgREST, no HTTP hop through filmgraph.app):
+#   SUPABASE_URL + SUPABASE_ANON_KEY  (and optionally SUPABASE_SERVICE_ROLE_KEY)
+# Until one of those paths is configured, this workflow fails with not-configured.
+# Vercel Cron still covers keep-alive in production while Actions secrets are missing.
 
 on:
   workflow_dispatch:

@@ -297,4 +297,22 @@ describe("supabase-keepalive script", () => {
     assert.match(result.stderr, /not-configured/);
     assert.match(result.stderr, /CRON_SECRET/);
   });
+
+  it("points at GitHub CRON_SECRET when only KEEPALIVE_URL is set", () => {
+    const result = spawnSync(process.execPath, ["scripts/supabase-keepalive.mjs"], {
+      cwd: fileURLToPath(new URL("../..", import.meta.url)),
+      env: {
+        PATH: process.env.PATH,
+        CI: "true",
+        KEEPALIVE_URL: "https://filmgraph.app/api/supabase-keepalive",
+        KEEPALIVE_SOURCE: "github-actions",
+      },
+      encoding: "utf8",
+    });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /not-configured/);
+    assert.match(result.stderr, /KEEPALIVE_URL is set but CRON_SECRET is missing/);
+    assert.match(result.stderr, /Vercel Production/);
+  });
 });
