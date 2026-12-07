@@ -323,11 +323,11 @@ function ProfilePage() {
         if (sentError) throw sentError;
         if (receivedError) throw receivedError;
 
-        // Combine both arrays and extract friend profiles
+        // Combine both arrays and extract friend profiles (drop null joins)
         const allFriends = [
           ...(sent || []).map((f) => f.profiles),
           ...(received || []).map((f) => f.profiles),
-        ];
+        ].filter((friend) => friend?.id);
 
         setFriends(allFriends);
       } catch (err) {

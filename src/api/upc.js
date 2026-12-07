@@ -104,13 +104,29 @@ const fetchUpcData = async (cleanUpc) => {
   const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`;
 
   // First try same-origin server proxy to avoid mobile CORS restrictions.
+  let serverProxyResponded = false;
   try {
     const proxiedResponse = await fetchWithTimeout(serverProxyUrl);
+    serverProxyResponded = true;
     if (proxiedResponse.ok) {
       return await proxiedResponse.json();
     }
-  } catch (_serverProxyErr) {
-    // Fall through to direct/fallback routes.
+
+    // 4xx from the server proxy are validation/auth failures — do not bypass.
+    if (proxiedResponse.status >= 400 && proxiedResponse.status < 500) {
+      let message = `UPC lookup failed (${proxiedResponse.status}).`;
+      try {
+        const body = await proxiedResponse.json();
+        if (body?.error) message = String(body.error);
+      } catch (_parseErr) {
+        // Keep status-based message.
+      }
+      throw new Error(message);
+    }
+    // 5xx: fall through to direct/fallback routes for CORS resilience.
+  } catch (serverProxyErr) {
+    if (serverProxyResponded) throw serverProxyErr;
+    // Network/unreachable proxy: fall through to direct/fallback routes.
   }
 
   // Next try direct call.
@@ -133,7 +149,7 @@ const fetchUpcData = async (cleanUpc) => {
 
 export const lookupMovieByUpc = async (upc) => {
   const cleanUpc = normalizeUpc(upc);
-  if (!cleanUpc || cleanUpc.length < 8) {
+  if (!cleanUpc || cleanUpc.length < 8 || cleanUpc.length > 14) {
     throw new Error('Enter a valid UPC before lookup.');
   }
 

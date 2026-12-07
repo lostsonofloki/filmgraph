@@ -167,10 +167,7 @@ function LogMovieModal({ movie, existingLog, onClose, onSaved }) {
         aspectRatio: 1.777,
       },
       (decodedText) => {
-        const rawValue = String(decodedText || '').replace(/[^\d]/g, '');
-        if (rawValue.length < 8) return;
-        setSourceUpc(rawValue);
-        stopScanner();
+        handleScannedUpc(decodedText);
       },
       () => {
         // Ignore per-frame decode failures.
@@ -224,10 +221,7 @@ function LogMovieModal({ movie, existingLog, onClose, onSaved }) {
         try {
           const detected = await detector.detect(videoRef.current);
           if (!detected || detected.length === 0) return;
-          const rawValue = String(detected[0]?.rawValue || '').replace(/[^\d]/g, '');
-          if (rawValue.length < 8) return;
-          setSourceUpc(rawValue);
-          stopScanner();
+          handleScannedUpc(detected[0]?.rawValue);
         } catch (_detectError) {
           // Keep scanning.
         }
@@ -253,21 +247,37 @@ function LogMovieModal({ movie, existingLog, onClose, onSaved }) {
     }
   };
 
-  const handleLookupUpc = async () => {
+  // Accept an explicit UPC so scan handlers do not race React state after setSourceUpc.
+  const runUpcLookup = async (upcValue) => {
+    const trimmedUpc = String(upcValue || '').trim();
     setError('');
     setIsLookingUpUpc(true);
     try {
-      const result = await lookupMovieByUpc(sourceUpc);
+      const result = await lookupMovieByUpc(trimmedUpc);
       setLookupResult(result);
       if (!result.tmdbMovie) {
         setError('UPC found, but no TMDB match. You can still save with manual movie context.');
       }
+      return result;
     } catch (lookupError) {
       setLookupResult(null);
       setError(lookupError.message || 'UPC lookup failed.');
+      return null;
     } finally {
       setIsLookingUpUpc(false);
     }
+  };
+
+  const handleScannedUpc = (rawValue) => {
+    const cleanUpc = String(rawValue || '').replace(/[^\d]/g, '');
+    if (cleanUpc.length < 8) return;
+    setSourceUpc(cleanUpc);
+    stopScanner();
+    void runUpcLookup(cleanUpc);
+  };
+
+  const handleLookupUpc = async () => {
+    await runUpcLookup(sourceUpc);
   };
 
   const handleMoodToggle = (moodId) => {
@@ -292,6 +302,18 @@ function LogMovieModal({ movie, existingLog, onClose, onSaved }) {
         throw new Error('Scan or look up a barcode first so Filmgraph can identify the movie.');
       }
 
+      const trimmedUpc = sourceUpc.trim();
+      // A barcode must be looked up before save so Disc B cannot attach to Movie A.
+      // Editing an existing log with the same already-owned UPC may keep working without a re-lookup.
+      if (trimmedUpc) {
+        const lookupMatches = lookupResult?.upc === trimmedUpc;
+        const unchangedExistingUpc =
+          Boolean(existingLog?.source_upc) && existingLog.source_upc === trimmedUpc;
+        if (!lookupMatches && !unchangedExistingUpc) {
+          throw new Error('Run Lookup UPC before saving so the barcode attaches to the matched film.');
+        }
+      }
+
       const genreNames = effectiveMovie?.genres
         ? effectiveMovie.genres.map(g => typeof g === 'string' ? g : g.name)
         : [];
@@ -309,7 +331,7 @@ function LogMovieModal({ movie, existingLog, onClose, onSaved }) {
         genres: finalGenres,
         review: notes || null,
         watch_status: watchStatus,
-        source_upc: sourceUpc.trim() || null,
+        source_upc: trimmedUpc || null,
       };
 
       // Only patch identity columns we actually resolved, so editing a row whose
