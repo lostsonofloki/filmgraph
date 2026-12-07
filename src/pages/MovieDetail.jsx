@@ -389,7 +389,11 @@ function MovieDetail() {
             toast.success("Removed from Watchlist");
             setUserLog(null);
           }
+        } else if (existing.watch_status === "watched") {
+          toast.info("Already in your watched log");
+          return;
         } else {
+          // Legacy/null status rows: promote to to-watch without demoting watched.
           const { error: updateError } = await supabase
             .from("movie_logs")
             .update({ watch_status: "to-watch" })

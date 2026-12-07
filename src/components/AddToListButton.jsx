@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react';
 import { useLists } from '../context/ListContext';
 import { useUser } from '../context/UserContext';
 import { useToast } from '../context/ToastContext';
-import { checkDuplicateInCollection } from '../utils/collectionIntegrity';
 import CreateListModal from './CreateListModal';
 import './AddToListButton.css';
 
@@ -13,7 +12,7 @@ import './AddToListButton.css';
  * @param {'default' | 'icon'} variant - Button variant ('default' shows text, 'icon' shows icon only)
  */
 function AddToListButton({ movie, className = '', variant = 'default' }) {
-  const { isAuthenticated, user } = useUser();
+  const { isAuthenticated } = useUser();
   const {
     lists,
     isLoading,
@@ -55,17 +54,8 @@ function AddToListButton({ movie, className = '', variant = 'default' }) {
 
     try {
       setIsAdding(listId);
-      const duplicateCheck = await checkDuplicateInCollection({
-        userId: user?.id,
-        tmdbId: movie.tmdb_id,
-      });
-
-      if (duplicateCheck.isDuplicate) {
-        toast.error(`Anti-Double-Buy: ${duplicateCheck.reasons.join(' + ')}`);
-        setIsOpen(false);
-        return;
-      }
-
+      // List membership is enforced inside addMovieToList; Anti-Double-Buy is for
+      // physical-collection ownership, not curated lists.
       await addMovieToList(listId, movie);
       toast.success(`Added to ${list.name}!`);
       setIsOpen(false);

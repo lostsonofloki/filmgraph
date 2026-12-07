@@ -91,7 +91,8 @@ export function ListProvider({ children }) {
       const { data, error: insertError } = await createSharedList(
         user.id,
         name.trim(),
-        description.trim()
+        description.trim(),
+        isPublic
       );
       if (insertError) throw insertError;
 
@@ -99,7 +100,7 @@ export function ListProvider({ children }) {
       setLists((prev) => [
         {
           ...data,
-          is_public: isPublic,
+          is_public: Boolean(data?.is_public ?? isPublic),
           list_members: [
             {
               list_id: data.id,

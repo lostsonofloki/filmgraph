@@ -11,6 +11,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🐛 Fixed
 
+- **Playwright CI installs without a lockfile**
+  - `.github/workflows/playwright.yml` now runs `npm install` instead of `npm ci` because `package-lock.json` is gitignored. Auth-gated specs skip when `TEST_USER_*` secrets are unset; search/login selectors match the live UI.
+
+- **Barcode ownership can no longer attach to the wrong film**
+  - Scanning a UPC now auto-runs lookup, and saving requires a matching lookup result so Disc B cannot write onto Movie A.
+
+- **Add to List works even when the movie is already in your library**
+  - Anti-Double-Buy no longer blocks curated-list adds; list membership is still enforced per list.
+
+- **Watchlist toggle no longer demotes watched logs**
+  - Movie detail matches Discovery: watched titles stay watched instead of flipping back to to-watch.
+
+- **Making a list public now persists**
+  - Create-list writes `is_public` to the database instead of only painting local state.
+
+- **Oracle single-card rerolls respect the daily budget**
+  - Targeted rerolls check and record Oracle usage like discover, with an in-flight lock against double-spend.
+
+- **Empty UPC responses are no longer cached for the full TTL**
+  - Title-less payloads are skipped on write and treated as stale on read so poisoned misses can refresh.
+
+- **Provider badges show rent/buy when your selected flatrate is missing**
+  - Unrelated flatrate offers no longer hide matched rent/buy logos for your preferred services.
+
+- **Profile friends carousel no longer crashes on null profiles**
+  - Null friendship joins are filtered before render, matching Matchmaker.
+
+- **Client UPC lookup honors server validation**
+  - Max length 14 is enforced, and 4xx responses from `/api/upc-lookup` are not bypassed via upcitemdb/allorigins.
+
 - **The next card's + buttons no longer sit on an open add-to-list menu**
   - On a phone, a later trending card painted its quick actions (z-index 5) over the open menu. The card with the menu open now stacks above neighboring cards. Search cards and library poster cells use the same open-card rule.
 

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useUser } from "./UserContext";
 import { getSupabase } from "../supabaseClient";
 import { getHybridRecommendation, BASE_SYSTEM_PROMPT } from "../utils/gemini";
@@ -18,30 +18,36 @@ const mapMatchedProviderLogos = (providers, selectedProviderIds) => {
   if (!Array.isArray(selectedProviderIds) || selectedProviderIds.length === 0) return [];
   if (!providers) return [];
 
-  // The offer type travels with the logo: a rental is not included in a subscription the user
-  // already pays for, and the card must not present the two the same way.
-  const sourcePool =
-    Array.isArray(providers.flatrate) && providers.flatrate.length > 0
-      ? providers.flatrate.map((provider) => ({ provider, offerType: "flatrate" }))
-      : [
-          ...(providers.rent || []).map((provider) => ({ provider, offerType: "rent" })),
-          ...(providers.buy || []).map((provider) => ({ provider, offerType: "buy" })),
-        ];
-
-  const seen = new Set();
-  return sourcePool
-    .filter(({ provider }) => selectedProviderIds.includes(provider.provider_id))
-    .filter(({ provider }) => {
+  // Prefer subscription matches among the user's selected providers. Only fall back to
+  // rent/buy when none of those selected IDs appear in flatrate — otherwise an unrelated
+  // flatrate entry would hide a matched rental/purchase badge.
+  const dedupeMap = (entries) => {
+    const seen = new Set();
+    return entries.filter(({ provider }) => {
+      if (!selectedProviderIds.includes(provider.provider_id)) return false;
       if (seen.has(provider.provider_id)) return false;
       seen.add(provider.provider_id);
       return true;
-    })
-    .map(({ provider, offerType }) => ({
-      provider_id: provider.provider_id,
-      provider_name: provider.provider_name,
-      logo_path: provider.logo_path,
-      offer_type: offerType,
-    }));
+    });
+  };
+
+  const matchedFlatrate = dedupeMap(
+    (providers.flatrate || []).map((provider) => ({ provider, offerType: "flatrate" }))
+  );
+  const sourcePool =
+    matchedFlatrate.length > 0
+      ? matchedFlatrate
+      : dedupeMap([
+          ...(providers.rent || []).map((provider) => ({ provider, offerType: "rent" })),
+          ...(providers.buy || []).map((provider) => ({ provider, offerType: "buy" })),
+        ]);
+
+  return sourcePool.map(({ provider, offerType }) => ({
+    provider_id: provider.provider_id,
+    provider_name: provider.provider_name,
+    logo_path: provider.logo_path,
+    offer_type: offerType,
+  }));
 };
 
 function getDiscoveryErrorMessage(err) {
@@ -111,6 +117,8 @@ export function OracleProvider({ children }) {
   const [rejectedIds, setRejectedIds] = useState([]);
   const [rejectedTitles, setRejectedTitles] = useState([]);
   const [selectedProviderIds, setSelectedProviderIds] = useState([]);
+  // Guards against double-spend before isDiscovering re-renders.
+  const oracleInFlightRef = useRef(false);
 
   useEffect(() => {
     const fetchProviderPreferences = async () => {
@@ -236,6 +244,8 @@ export function OracleProvider({ children }) {
   const handleDiscover = useCallback(
     async (_additionalRejectedIds = [], additionalRejectedTitles = [], requestSource = "discover") => {
       if (!tempPrompt.trim()) return;
+      if (oracleInFlightRef.current) return;
+      oracleInFlightRef.current = true;
 
       setIsDiscovering(true);
       setError("");
@@ -315,6 +325,7 @@ export function OracleProvider({ children }) {
           );
         }
       } finally {
+        oracleInFlightRef.current = false;
         setIsDiscovering(false);
       }
     },
@@ -346,26 +357,40 @@ export function OracleProvider({ children }) {
           ? targetIndex
           : recommendations.findIndex((rec) => toKey(rec.title, rec.year) === fallbackKey);
       if (byKeyIndex < 0) return;
+      if (oracleInFlightRef.current) return;
+      oracleInFlightRef.current = true;
 
       const currentRec = recommendations[byKeyIndex];
       const currentMovie = tmdbResults[byKeyIndex];
       const rejectedTitle = currentRec?.title || fallbackTitle;
       const rejectedId = currentMovie?.id || tmdbId || null;
-
-      const { allKnownTitles, userTasteContext } = await fetchUserMovieHistory();
-      const currentTitles = recommendations.map((rec) => rec.title);
-      const excludedTitles = [
-        ...new Set([...rejectedTitles, ...allKnownTitles, ...currentTitles, rejectedTitle].filter(Boolean)),
-      ];
+      const requestSource = "reroll_one";
 
       setIsDiscovering(true);
       setError("");
+
+      let budgetSource = "unknown";
+      let orchestrationMeta = null;
+
       try {
+        const budget = await canUseOracle(user?.id);
+        budgetSource = budget?.source || "unknown";
+        if (!budget.allowed) {
+          throw new Error("Daily Oracle limit reached for free tier. Try again tomorrow.");
+        }
+
+        const { allKnownTitles, userTasteContext } = await fetchUserMovieHistory();
+        const currentTitles = recommendations.map((rec) => rec.title);
+        const excludedTitles = [
+          ...new Set([...rejectedTitles, ...allKnownTitles, ...currentTitles, rejectedTitle].filter(Boolean)),
+        ];
+
         const aiResponse = await getHybridRecommendation(tempPrompt, {
           userContext: userTasteContext,
           systemPrompt: BASE_SYSTEM_PROMPT,
           rejectedTitles: excludedTitles,
         });
+        orchestrationMeta = aiResponse?._meta || null;
         const nextRec = (aiResponse?.recommendations || []).find(
           (candidate) => !excludedTitles.includes(candidate.title)
         );
@@ -401,10 +426,45 @@ export function OracleProvider({ children }) {
         if (rejectedId) {
           setRejectedIds((prev) => [...prev, rejectedId]);
         }
+
+        await recordOracleUse(user?.id);
+        if (user?.id) {
+          const promptType = selectedMood?.prompt === tempPrompt ? "mood_preset" : "custom_prompt";
+          trackOracleProviderEventSafe(
+            buildOracleEventPayload({
+              userId: user.id,
+              meta: orchestrationMeta,
+              success: true,
+              budgetSource,
+              requestSource,
+              promptType,
+              recommendationCount: 1,
+              tmdbHitCount: enrichedNextMovie ? 1 : 0,
+            })
+          );
+        }
       } catch (rerollErr) {
         console.error("Oracle targeted reroll failed:", rerollErr);
         setError(getDiscoveryErrorMessage(rerollErr));
+        if (user?.id) {
+          const promptType = selectedMood?.prompt === tempPrompt ? "mood_preset" : "custom_prompt";
+          const { errorCode, fallbackReason, provider, statusCode } = classifyOracleError(rerollErr);
+          trackOracleProviderEventSafe(
+            buildOracleEventPayload({
+              userId: user.id,
+              meta: orchestrationMeta || { provider, modelUsed: statusCode ? `status:${statusCode}` : null },
+              success: false,
+              fallbackReason,
+              errorCode,
+              errorMessage: rerollErr?.message || "Unknown error",
+              budgetSource,
+              requestSource,
+              promptType,
+            })
+          );
+        }
       } finally {
+        oracleInFlightRef.current = false;
         setIsDiscovering(false);
       }
     },
@@ -412,9 +472,11 @@ export function OracleProvider({ children }) {
       fetchUserMovieHistory,
       recommendations,
       rejectedTitles,
+      selectedMood?.prompt,
       selectedProviderIds,
       tempPrompt,
       tmdbResults,
+      user?.id,
     ]
   );
 

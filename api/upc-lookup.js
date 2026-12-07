@@ -52,6 +52,8 @@ const isStaleTimestamp = (value) => {
   return Date.now() - updatedAtMs > maxAgeMs;
 };
 
+const hasUsableUpcTitle = (payload) => Boolean(payload?.items?.[0]?.title);
+
 const readCachedUpc = async (cleanUpc) => {
   if (!canReadCache) return null;
 
@@ -68,9 +70,11 @@ const readCachedUpc = async (cleanUpc) => {
     const row = Array.isArray(rows) ? rows[0] : null;
     if (!row?.payload_json) return null;
 
+    // Empty/title-less payloads are treated as always-stale so a poisoned miss can refresh.
+    const emptyPoison = !hasUsableUpcTitle(row.payload_json);
     return {
       payload: row.payload_json,
-      stale: isStaleTimestamp(row.updated_at),
+      stale: emptyPoison || isStaleTimestamp(row.updated_at),
     };
   } catch {
     return null;
@@ -82,6 +86,8 @@ const writeCachedUpc = async (cleanUpc, payload) => {
 
   const firstItem = payload?.items?.[0] || null;
   const sourceTitle = firstItem?.title || null;
+  // Never cache empty UPC responses for the full TTL — they poison later lookups.
+  if (!sourceTitle) return;
 
   const cacheRow = {
     upc: cleanUpc,

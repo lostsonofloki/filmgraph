@@ -15,9 +15,10 @@ import { getSupabase } from '../supabaseClient';
  * @param {string} userId - auth user id (must match the signed-in user for RLS)
  * @param {string} name
  * @param {string} [description]
+ * @param {boolean} [isPublic=false]
  * @returns {Promise<{ data: object | null, error: Error | null }>}
  */
-export async function createList(userId, name, description = '') {
+export async function createList(userId, name, description = '', isPublic = false) {
   const supabase = getSupabase();
   const trimmedName = (name || '').trim();
   if (!trimmedName) {
@@ -52,7 +53,7 @@ export async function createList(userId, name, description = '') {
       user_id: userId,
       name: trimmedName,
       description: (description || '').trim(),
-      is_public: false,
+      is_public: Boolean(isPublic),
     })
     .select()
     .single();
