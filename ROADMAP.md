@@ -964,10 +964,10 @@ User Query → Groq LPU (llama-3.3-70b-versatile) → Genre IDs (300-600ms)
 ### Success Criteria
 
 - [ ] Primary CTA is visually obvious within 2 seconds on Discover, Library, and Profile.
-- [ ] Core mobile nav no longer depends on the hamburger menu for top journeys.
-- [ ] User can add a movie to watchlist/log from a card in <= 2 taps.
+- [x] Core mobile nav no longer depends on the hamburger menu for top journeys.
+- [x] User can add a movie to watchlist/log from a card in <= 2 taps.
 - [ ] Visual hierarchy remains clear in grayscale/squint test across core pages.
-- [ ] Shared token system is applied consistently across updated components.
+- [x] Shared token system is applied consistently across updated components.
 
 ### Out of Scope (Initial 7.6 Pass)
 

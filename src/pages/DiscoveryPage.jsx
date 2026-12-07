@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { useUser } from "../context/UserContext";
 import { useLists } from "../context/ListContext";
 import { useToast } from "../context/ToastContext";
-import { getSupabase } from "../supabaseClient";
 import LogMovieModal from "../components/LogMovieModal";
 import SeoHead from "../components/seo/SeoHead";
 import "./DiscoveryPage.css";
 import { TOP_STREAMING_PROVIDERS_US } from "../constants/streamingProviders";
 import ResultCard from "../components/Oracle/ResultCard";
 import { OracleProvider, useOracle } from "../context/OracleContext";
+import { addMovieToWatchlist } from "../utils/watchlist";
 
 const MOOD_PRESETS = [
   {
@@ -141,6 +141,9 @@ function DiscoveryContent() {
             <p className="oracle-tagline">
               AI-powered film discovery for the discerning viewer
             </p>
+            <p className="oracle-habit-hint">
+              Tap Watchlist or Watched on any pick — two thumbs, no detour.
+            </p>
           </div>
         </div>
 
@@ -247,42 +250,18 @@ function DiscoveryContent() {
                   onAddToWatchlist={async (movie) => {
                     if (!movie || !user?.id) return;
                     try {
-                      const supabase = getSupabase();
-                      const { data: existingRows, error: lookupError } = await supabase
-                        .from("movie_logs")
-                        .select("id, watch_status")
-                        .eq("user_id", user.id)
-                        .eq("tmdb_id", movie.id)
-                        .limit(1);
-                      if (lookupError) throw lookupError;
-                      const existing = existingRows?.[0];
-                      if (existing?.watch_status === "to-watch") {
+                      const result = await addMovieToWatchlist({
+                        userId: user.id,
+                        movie,
+                      });
+                      if (result === "already-watchlist") {
                         toast.info("Already in Watchlist");
                         return;
                       }
-                      if (existing?.watch_status === "watched") {
+                      if (result === "already-watched") {
                         toast.info("Already in your watched log");
                         return;
                       }
-                      if (existing) {
-                        // Legacy rows with no status: adopt them instead of
-                        // adding a second row for the same movie.
-                        const { error: updateError } = await supabase
-                          .from("movie_logs")
-                          .update({ watch_status: "to-watch" })
-                          .eq("id", existing.id);
-                        if (updateError) throw updateError;
-                        toast.success("Added to Watchlist");
-                        return;
-                      }
-                      const { error: insertError } = await supabase.from("movie_logs").insert({
-                        user_id: user.id,
-                        tmdb_id: movie.id,
-                        title: movie.title,
-                        poster_path: movie.poster_path,
-                        watch_status: "to-watch",
-                      });
-                      if (insertError) throw insertError;
                       toast.success("Added to Watchlist");
                     } catch (watchErr) {
                       console.error("Watchlist error:", watchErr);

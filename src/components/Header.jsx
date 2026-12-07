@@ -220,6 +220,20 @@ function Header({ onOracleClick }) {
               Library
             </Link>
             <Link
+              to="/library?scan=1"
+              className="mobile-nav-link"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Scan disc
+            </Link>
+            <Link
+              to="/library?tab=collection"
+              className="mobile-nav-link"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Collection
+            </Link>
+            <Link
               to="/history"
               className={`mobile-nav-link ${isActive("/history") ? "active" : ""}`}
               onClick={() => setIsMobileMenuOpen(false)}

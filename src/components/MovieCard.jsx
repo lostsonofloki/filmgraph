@@ -72,9 +72,16 @@ function MovieCard({
           )}
 
           {showOwnedBadge && (
-            <div className="absolute top-3 left-3 bg-emerald-900/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-emerald-500/40 shadow-lg">
+            <div
+              className="absolute top-3 left-3 bg-emerald-900/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-emerald-500/40 shadow-lg"
+              title={
+                movie.source_upc
+                  ? `Physical copy on your shelf (UPC ${movie.source_upc})`
+                  : 'Physical copy on your shelf'
+              }
+            >
               <span className="text-emerald-200 font-semibold text-xs">
-                Owned
+                Physical
               </span>
             </div>
           )}
