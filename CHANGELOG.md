@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🐛 Fixed
 
+- **Playwright CI installs without a lockfile**
+  - `.github/workflows/playwright.yml` now runs `npm install` instead of `npm ci` because `package-lock.json` is gitignored. Auth-gated specs skip when `TEST_USER_*` secrets are unset; search/login selectors match the live UI.
+
 - **The next card's + buttons no longer sit on an open add-to-list menu**
   - On a phone, a later trending card painted its quick actions (z-index 5) over the open menu. The card with the menu open now stacks above neighboring cards. Search cards and library poster cells use the same open-card rule.
 
