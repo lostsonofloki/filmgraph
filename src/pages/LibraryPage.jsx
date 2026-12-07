@@ -156,15 +156,45 @@ function LibraryPage() {
   }, [lists, selectedList?.id]);
 
   useEffect(() => {
-    const requestedListId = new URLSearchParams(location.search).get('list');
-    if (!requestedListId || lists.length === 0) return;
+    const params = new URLSearchParams(location.search);
+    if ([...params.keys()].length === 0) return;
 
-    const requestedList = lists.find((list) => list.id === requestedListId);
-    if (!requestedList) return;
+    const requestedListId = params.get('list');
+    const requestedTab = params.get('tab');
+    const shouldOpenScan = params.get('scan') === '1';
+    let shouldClearParams = false;
 
-    setSelectedList(requestedList);
-    setActiveTab('lists');
-    navigate('/library', { replace: true });
+    if (
+      requestedTab === 'collection' ||
+      requestedTab === 'watched' ||
+      requestedTab === 'to-watch' ||
+      requestedTab === 'lists'
+    ) {
+      setActiveTab(requestedTab);
+      if (requestedTab !== 'lists') {
+        setSelectedList(null);
+      }
+      shouldClearParams = true;
+    }
+
+    if (shouldOpenScan) {
+      setShowScanModal(true);
+      shouldClearParams = true;
+    }
+
+    if (requestedListId) {
+      if (lists.length === 0) return;
+      const requestedList = lists.find((list) => list.id === requestedListId);
+      if (requestedList) {
+        setSelectedList(requestedList);
+        setActiveTab('lists');
+      }
+      shouldClearParams = true;
+    }
+
+    if (shouldClearParams) {
+      navigate('/library', { replace: true });
+    }
   }, [location.search, lists, navigate]);
 
   useEffect(() => {
@@ -404,7 +434,12 @@ function LibraryPage() {
               </span>
               <span className="library-tool-label">Import</span>
             </button>
-            <button type="button" className="library-tool library-tool--scan" onClick={() => setShowScanModal(true)}>
+            <button
+              type="button"
+              className={`library-tool library-tool--scan${activeTab === 'collection' ? ' library-tool--scan-emphasis' : ''}`}
+              onClick={() => setShowScanModal(true)}
+              aria-label="Scan disc barcode into Collection"
+            >
               <span className="library-tool-icon" aria-hidden>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M4 7V5a1 1 0 0 1 1-1h2" />
@@ -477,6 +512,7 @@ function LibraryPage() {
               setActiveTab('collection');
               setSelectedList(null);
             }}
+            title="Physical discs you own — logs with a scanned UPC"
           >
             Collection
           </button>
@@ -720,6 +756,24 @@ function LibraryPage() {
 
         {activeTab !== 'lists' && (
           <>
+            {activeTab === 'collection' && (
+              <div className="library-collection-banner" role="note">
+                <div className="library-collection-banner-copy">
+                  <strong>Physical Collection</strong>
+                  <p>
+                    Only titles logged from a scanned barcode appear here — your owned discs, separate from Watchlist.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="library-collection-scan-cta"
+                  onClick={() => setShowScanModal(true)}
+                >
+                  Scan a disc
+                </button>
+              </div>
+            )}
+
             <section className="library-filters-card" aria-label="Search and filters">
               <h2 className="library-filters-heading">Find & refine</h2>
               <div className="library-filters-grid">
@@ -788,7 +842,31 @@ function LibraryPage() {
               <div className="library-alert library-alert--error">{error}</div>
             ) : sortedMovies.length === 0 ? (
               <div className="library-empty">
-                <p>No movies match. Try clearing search or switching shelves.</p>
+                {activeTab === 'collection' && movies.length === 0 ? (
+                  <>
+                    <h2>No discs on the shelf yet</h2>
+                    <p>
+                      Scan a Blu-ray or DVD barcode to claim ownership. Collection only shows discs you have scanned in.
+                    </p>
+                    <button
+                      type="button"
+                      className="library-empty-scan-btn"
+                      onClick={() => setShowScanModal(true)}
+                    >
+                      Open scanner
+                    </button>
+                  </>
+                ) : activeTab === 'collection' ? (
+                  <p>No owned discs match these filters. Clear search or Scan another title.</p>
+                ) : movies.length === 0 ? (
+                  <p>
+                    {activeTab === 'to-watch'
+                      ? 'Watchlist is empty — add picks from Discover or Trending in one tap.'
+                      : 'No watched logs yet. Log a film from Discover or Scan a disc.'}
+                  </p>
+                ) : (
+                  <p>No movies match. Try clearing search or switching shelves.</p>
+                )}
               </div>
             ) : (
               <div className="library-movie-grid">

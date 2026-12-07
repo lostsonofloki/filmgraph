@@ -63,6 +63,14 @@
   margin: 0;
 }
 
+.oracle-habit-hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--fg-accent-hover) 85%, var(--fg-text));
+}
+
 /* ============================================
    MOOD BUBBLES
    ============================================ */

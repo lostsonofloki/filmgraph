@@ -5,6 +5,7 @@
   z-index: 20;
 }
 
+.quick-watchlist-btn,
 .quick-log-btn {
   display: inline-flex;
   align-items: center;
@@ -21,6 +22,7 @@
   transition: all 0.2s ease;
 }
 
+.quick-watchlist-btn:hover,
 .quick-log-btn:hover {
   border-color: rgba(249, 115, 22, 0.6);
   color: #ffffff;
@@ -28,6 +30,19 @@
   transform: translateY(-1px);
 }
 
+.quick-watchlist-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  transform: none;
+}
+
+.quick-watchlist-btn:focus-visible,
+.quick-log-btn:focus-visible {
+  outline: 2px solid #fb923c;
+  outline-offset: 2px;
+}
+
+.quick-watchlist-btn svg,
 .quick-log-btn svg {
   width: 20px;
   height: 20px;
