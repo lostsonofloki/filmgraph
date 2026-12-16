@@ -733,6 +733,8 @@ Format:
  * @param {string} options.userContext - User's favorite films for context
  * @param {string} options.systemPrompt - Custom system prompt
  * @param {string[]} options.rejectedTitles - Movies to exclude
+ * @param {number[]} options.selectedGenreIds - TMDB genre ids the user ticked; when present they
+ *   replace AI genre extraction and every pick must fit at least one of them
  * @returns {Promise<Object>} - { recommendations: Array, _meta: Object }
  */
 export const getHybridRecommendation = async (vibe, options = {}) => {
@@ -740,7 +742,9 @@ export const getHybridRecommendation = async (vibe, options = {}) => {
     userContext = "No favorite films provided",
     systemPrompt = BASE_SYSTEM_PROMPT,
     rejectedTitles = [],
+    selectedGenreIds = [],
   } = options;
+  const chosenGenreIds = [...new Set(selectedGenreIds)].filter((id) => TMDB_GENRES[id]);
 
   const rejectedContext =
     rejectedTitles.length > 0
@@ -753,12 +757,17 @@ export const getHybridRecommendation = async (vibe, options = {}) => {
   let groqSuccess = false;
   let startTime = performance.now();
 
-  // Step 1: Try Groq for fast genre extraction (target: sub-500ms)
+  // Step 1: Try Groq for fast genre extraction (target: sub-500ms). Genres the user ticked are
+  // an explicit answer, so extraction is skipped and no Groq/Gemini request is spent on it.
   try {
-    genreIds = await fetchGroqGenres(vibe);
-    const latency = Math.round(performance.now() - startTime);
-    console.log(`⚡ Groq latency: ${latency}ms`);
-    groqSuccess = true;
+    if (chosenGenreIds.length > 0) {
+      genreIds = chosenGenreIds;
+    } else {
+      genreIds = await fetchGroqGenres(vibe);
+      const latency = Math.round(performance.now() - startTime);
+      console.log(`⚡ Groq latency: ${latency}ms`);
+      groqSuccess = true;
+    }
   } catch (groqError) {
     console.warn("⚠️ Groq genre extraction failed:", groqError.message);
 
@@ -776,7 +785,10 @@ export const getHybridRecommendation = async (vibe, options = {}) => {
   }
 
   const genreContext =
-    genreIds.length > 0
+    chosenGenreIds.length > 0
+      ? `\n\nUSER-SELECTED GENRES: ${chosenGenreIds.map((id) => TMDB_GENRES[id]).join(", ")}
+    The user explicitly picked these genres. Every recommendation MUST belong to at least one of them, and films that combine several of them are ideal. The mood/request above only sets the tone.`
+      : genreIds.length > 0
       ? `\n\nEXTRACTED GENRE IDS: [${genreIds.join(", ")}]
     These genres were extracted from the user's vibe: ${genreIds.map((id) => TMDB_GENRES[id]).join(", ")}
     Use this as guidance, but prioritize narrative complexity and emotional resonance over strict genre matching.`

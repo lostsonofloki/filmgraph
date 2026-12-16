@@ -30,7 +30,10 @@ test('Oracle - Auth and Vibe Discovery', async ({ page }) => {
   await discoverLink.click();
 
   // 5. Run your Vibe checks
-  await page.getByRole('button', { name: '🧠 Mind-Bending' }).click();
+  await page.getByLabel('Mood').selectOption({ label: '🧠 Mind-Bending' });
+  await page.getByRole('button', { name: /Any genre/ }).click();
+  await page.getByLabel('Mystery').check();
+  await page.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: '✨ Discover' }).click();
   
   // 6. Final verification - Waiting for the 'Deep Ember' result card to hit the UI

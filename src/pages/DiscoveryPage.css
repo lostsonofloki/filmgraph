@@ -64,57 +64,41 @@
 }
 
 /* ============================================
-   MOOD BUBBLES
+   MOOD + GENRE FILTERS
    ============================================ */
-.mood-bubbles {
+.oracle-filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--fg-space-2);
-  margin-bottom: 40px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fg-space-3);
+  margin-bottom: 32px;
 }
 
-.mood-bubble {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 20px 16px;
+.oracle-filter .prompt-label {
+  margin-bottom: 8px;
+}
+
+.oracle-mood-select {
+  width: 100%;
   min-height: 44px;
+  padding: 10px 14px;
   background: var(--fg-bg-elev-1);
   border: 1px solid var(--fg-border);
-  border-radius: var(--fg-radius-lg);
+  border-radius: var(--fg-radius-md);
+  color: var(--fg-text);
+  font-size: 15px;
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
-.mood-bubble:hover {
-  background: var(--fg-bg-elev-2);
+.oracle-mood-select:hover:not(:disabled),
+.oracle-mood-select:focus {
   border-color: var(--fg-accent);
-  transform: translateY(-2px);
+  outline: none;
 }
 
-.mood-bubble.active {
-  background: linear-gradient(
-    135deg,
-    rgba(249, 115, 22, 0.2) 0%,
-    rgba(251, 146, 60, 0.1) 100%
-  );
-  border-color: var(--fg-accent);
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.3);
-}
-
-.mood-icon {
-  font-size: 32px;
-}
-
-.mood-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fg-text-muted);
-}
-
-.mood-bubble.active .mood-label {
-  color: var(--fg-accent-hover);
+.oracle-mood-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* ============================================
@@ -734,20 +718,9 @@
     font-size: 48px;
   }
 
-  .mood-bubbles {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .mood-bubble {
-    padding: 16px 12px;
-  }
-
-  .mood-icon {
-    font-size: 28px;
-  }
-
-  .mood-label {
-    font-size: 13px;
+  .oracle-filters {
+    grid-template-columns: 1fr;
+    margin-bottom: 24px;
   }
 
   .recommendation-card {
