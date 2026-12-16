@@ -8,6 +8,7 @@ import {
   classifyOracleError,
   trackOracleProviderEventSafe,
 } from "../utils/oracleAnalytics";
+import { buildGenrePrompt } from "../constants/oracleGenres";
 import { fetchTMDBMovieStrict, fetchWatchProviders, isTmdbRequestError } from "../api/tmdb";
 
 const OracleContext = createContext(null);
@@ -111,6 +112,18 @@ export function OracleProvider({ children }) {
   const [rejectedIds, setRejectedIds] = useState([]);
   const [rejectedTitles, setRejectedTitles] = useState([]);
   const [selectedProviderIds, setSelectedProviderIds] = useState([]);
+  const [selectedGenreIds, setSelectedGenreIds] = useState([]);
+
+  const toggleGenre = useCallback((genreId) => {
+    setSelectedGenreIds((prev) =>
+      prev.includes(genreId) ? prev.filter((id) => id !== genreId) : [...prev, genreId]
+    );
+  }, []);
+  const clearGenres = useCallback(() => setSelectedGenreIds([]), []);
+
+  // A typed vibe wins; ticked genres alone are enough to ask the Oracle for something.
+  const effectivePrompt = tempPrompt.trim() || buildGenrePrompt(selectedGenreIds);
+  const canDiscover = effectivePrompt.length > 0;
 
   useEffect(() => {
     const fetchProviderPreferences = async () => {
@@ -235,7 +248,7 @@ export function OracleProvider({ children }) {
 
   const handleDiscover = useCallback(
     async (_additionalRejectedIds = [], additionalRejectedTitles = [], requestSource = "discover") => {
-      if (!tempPrompt.trim()) return;
+      if (!effectivePrompt) return;
 
       setIsDiscovering(true);
       setError("");
@@ -259,10 +272,11 @@ export function OracleProvider({ children }) {
           ...new Set([...rejectedTitles, ...additionalRejectedTitles, ...allKnownTitles]),
         ];
 
-        const aiResponse = await getHybridRecommendation(tempPrompt, {
+        const aiResponse = await getHybridRecommendation(effectivePrompt, {
           userContext: userTasteContext,
           systemPrompt: BASE_SYSTEM_PROMPT,
           rejectedTitles: allRejectedTitles,
+          selectedGenreIds,
         });
         orchestrationMeta = aiResponse?._meta || null;
         if (!aiResponse?.recommendations?.length) {
@@ -319,9 +333,11 @@ export function OracleProvider({ children }) {
       }
     },
     [
+      effectivePrompt,
       enrichRecommendationsWithTmdb,
       fetchUserMovieHistory,
       rejectedTitles,
+      selectedGenreIds,
       selectedMood?.prompt,
       tempPrompt,
       user?.id,
@@ -361,10 +377,11 @@ export function OracleProvider({ children }) {
       setIsDiscovering(true);
       setError("");
       try {
-        const aiResponse = await getHybridRecommendation(tempPrompt, {
+        const aiResponse = await getHybridRecommendation(effectivePrompt, {
           userContext: userTasteContext,
           systemPrompt: BASE_SYSTEM_PROMPT,
           rejectedTitles: excludedTitles,
+          selectedGenreIds,
         });
         const nextRec = (aiResponse?.recommendations || []).find(
           (candidate) => !excludedTitles.includes(candidate.title)
@@ -409,11 +426,12 @@ export function OracleProvider({ children }) {
       }
     },
     [
+      effectivePrompt,
       fetchUserMovieHistory,
       recommendations,
       rejectedTitles,
+      selectedGenreIds,
       selectedProviderIds,
-      tempPrompt,
       tmdbResults,
     ]
   );
@@ -424,6 +442,10 @@ export function OracleProvider({ children }) {
       setSelectedMood,
       tempPrompt,
       setTempPrompt,
+      selectedGenreIds,
+      toggleGenre,
+      clearGenres,
+      canDiscover,
       isDiscovering,
       recommendations,
       tmdbResults,
@@ -450,9 +472,13 @@ export function OracleProvider({ children }) {
       rejectedTitles,
       selectedMood,
       selectedProviderIds,
+      selectedGenreIds,
       tempPrompt,
       tmdbResults,
+      toggleGenre,
       toggleProvider,
+      clearGenres,
+      canDiscover,
     ]
   );
 

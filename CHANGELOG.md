@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ✨ Added
+
+- **Oracle genre checklist and mood dropdown**
+  - The tile grid of mood bubbles on `/discover` is replaced by two compact controls: a `Mood` dropdown and a `Genres` checklist dropdown (multi-select, 18 TMDB genres, count badge, Clear and Done, closes on outside click or Esc).
+  - Ticked genres skip AI genre extraction, go to Gemini as a hard constraint (every pick must fit at least one), and feed the TMDB fallback `with_genres` filter. Genres alone are enough to press Discover; a typed vibe still wins when both are present. Rerolls keep the selection.
+  - Files: `src/components/Oracle/GenreSelect.jsx`, `src/constants/oracleGenres.js`, `src/context/OracleContext.jsx`, `src/utils/gemini.js`, `src/pages/DiscoveryPage.jsx`.
+
 ### 🐛 Fixed
 
 - **The next card's + buttons no longer sit on an open add-to-list menu**

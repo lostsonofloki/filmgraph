@@ -8,6 +8,7 @@ import SeoHead from "../components/seo/SeoHead";
 import "./DiscoveryPage.css";
 import { TOP_STREAMING_PROVIDERS_US } from "../constants/streamingProviders";
 import ResultCard from "../components/Oracle/ResultCard";
+import GenreSelect from "../components/Oracle/GenreSelect";
 import { OracleProvider, useOracle } from "../context/OracleContext";
 
 const MOOD_PRESETS = [
@@ -58,6 +59,10 @@ function DiscoveryContent() {
     setSelectedMood,
     tempPrompt,
     setTempPrompt,
+    selectedGenreIds,
+    toggleGenre,
+    clearGenres,
+    canDiscover,
     isDiscovering,
     recommendations,
     tmdbResults,
@@ -86,9 +91,10 @@ function DiscoveryContent() {
     };
   }, []);
 
-  const handleMoodSelect = (mood) => {
+  const handleMoodSelect = (event) => {
+    const mood = MOOD_PRESETS.find((preset) => preset.id === event.target.value) || null;
     setSelectedMood(mood);
-    setTempPrompt(mood.prompt);
+    setTempPrompt(mood ? mood.prompt : "");
   };
 
   const handleChange = (e) => {
@@ -97,7 +103,7 @@ function DiscoveryContent() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (tempPrompt.trim()) {
+    if (canDiscover) {
       handleDiscover();
     }
   };
@@ -144,17 +150,35 @@ function DiscoveryContent() {
           </div>
         </div>
 
-        <div className="mood-bubbles">
-          {MOOD_PRESETS.map((mood) => (
-            <button
-              key={mood.id}
-              className={`mood-bubble ${selectedMood?.id === mood.id ? "active" : ""}`}
-              onClick={() => handleMoodSelect(mood)}
+        <div className="oracle-filters">
+          <div className="oracle-filter">
+            <label className="prompt-label" htmlFor="oracle-mood">
+              Mood
+            </label>
+            <select
+              id="oracle-mood"
+              className="oracle-mood-select"
+              value={selectedMood?.id || ""}
+              onChange={handleMoodSelect}
+              disabled={isDiscovering}
             >
-              <span className="mood-icon">{mood.icon}</span>
-              <span className="mood-label">{mood.label}</span>
-            </button>
-          ))}
+              <option value="">Pick a mood (optional)</option>
+              {MOOD_PRESETS.map((mood) => (
+                <option key={mood.id} value={mood.id}>
+                  {mood.icon} {mood.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="oracle-filter">
+            <span className="prompt-label">Genres</span>
+            <GenreSelect
+              selectedIds={selectedGenreIds}
+              onToggle={toggleGenre}
+              onClear={clearGenres}
+              disabled={isDiscovering}
+            />
+          </div>
         </div>
 
         <div className="prompt-section">
@@ -200,7 +224,7 @@ function DiscoveryContent() {
             <button
               type="submit"
               className="discover-btn"
-              disabled={isDiscovering || !tempPrompt.trim()}
+              disabled={isDiscovering || !canDiscover}
             >
               {isDiscovering ? (
                 <>
@@ -300,7 +324,7 @@ function DiscoveryContent() {
         {!recommendations.length && !isDiscovering && !error && (
           <div className="empty-state">
             <div className="empty-icon">🎬</div>
-            <p>Select a mood or describe your vibe to begin</p>
+            <p>Pick a mood or genres, or describe your vibe, to begin</p>
           </div>
         )}
       </div>
