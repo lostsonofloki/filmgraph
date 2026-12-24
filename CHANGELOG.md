@@ -18,16 +18,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🐛 Fixed
 
-- **Search Console indexing: Vercel hostname and empty HTML shell**
-  - `filmgraph.vercel.app` now permanently redirects page requests to `https://filmgraph.app`, including the path. `/api/*` stays on the Vercel hostname so cron and API callers are not bounced.
-  - The production build writes route-specific HTML for the public pages, with a unique title, description, canonical URL, and visible body copy. Unknown app routes fall back to `app.html`, which still includes the same crawler-readable Filmgraph summary.
-  - Canonical URLs always use `https://filmgraph.app`. About, Changelog, Library, Watch History, and Login now set page titles. Signed-out Library and History show a sign-in message instead of a blank page, and those private pages are marked `noindex`.
-  - Files: `vercel.json`, `index.html`, `scripts/prerender-seo.mjs`, `src/seo/pageMeta.js`, `src/components/seo/SeoHead.jsx`, `src/pages/AboutPage.jsx`, `src/pages/ChangelogPage.jsx`, `src/pages/LibraryPage.jsx`, `src/pages/WatchHistory.jsx`, `src/pages/LoginPage.jsx`.
-
-- **Playwright CI can install dependencies again**
-  - The workflow ran `npm ci`, which exits immediately because this repo gitignores `package-lock.json`. The install step now uses `npm install`, matching the README.
-  - File: `.github/workflows/playwright.yml`.
-
 - **The next card's + buttons no longer sit on an open add-to-list menu**
   - On a phone, a later trending card painted its quick actions (z-index 5) over the open menu. The card with the menu open now stacks above neighboring cards. Search cards and library poster cells use the same open-card rule.
 
@@ -60,6 +50,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Refactored Oracle recommendation rendering into `OracleContext` + `ResultCard` and fixed reroll regression so single-card rerolls replace only the targeted recommendation instead of globally refreshing the entire set.
   - Added Oracle streaming context badges by mapping TMDB provider logos and rendering matched `user_providers` directly on each result card.
   - Added list-membership race guard migration (`list_members` dedupe + unique index on `list_id,user_id`) and hardened shared-list API writes with `upsert(..., { onConflict: 'list_id,user_id' })`.
+
+---
+
+## [1.13.7] - December 24, 2026
+
+### 🐛 Fixed
+
+- **Search Console indexing: Vercel hostname and empty HTML shell**
+  - `filmgraph.vercel.app` now permanently redirects page requests to `https://filmgraph.app`, including the path. `/api/*` stays on the Vercel hostname so cron and API callers are not bounced.
+  - The production build writes route-specific HTML for the public pages, with a unique title, description, canonical URL, and visible body copy. Unknown app routes fall back to `app.html`, which still includes the same crawler-readable Filmgraph summary.
+  - Canonical URLs always use `https://filmgraph.app`. About, Changelog, Library, Watch History, and Login now set page titles. About uses `About Filmgraph | Filmgraph`. Library and Watch History wait for session restore, then send signed-out visitors to login with a return path. Those private pages stay `noindex`.
+  - Prerendered head tags are marked `data-seo-prerender` and removed before React mounts, so Helmet owns the live head without duplicate titles, canonicals, or robots. Crawler HTML still ships titles, headings, and scripts. Login also clears leftover prerender title and robots tags.
+  - Files: `vercel.json`, `index.html`, `scripts/prerender-seo.mjs`, `src/seo/pageMeta.js`, `src/index.jsx`, `src/components/seo/SeoHead.jsx`, `src/pages/AboutPage.jsx`, `src/pages/ChangelogPage.jsx`, `src/pages/LibraryPage.jsx`, `src/pages/WatchHistory.jsx`, `src/pages/LoginPage.jsx`.
+
+- **Playwright CI can install dependencies again**
+  - The workflow ran `npm ci`, which exits immediately because this repo gitignores `package-lock.json`. The install step now uses `npm install`, matching the README.
+  - File: `.github/workflows/playwright.yml`.
+
+- **Signed-in Library and History refresh no longer bounce to login**
+  - Those pages redirected before Supabase finished restoring the session. They now wait for auth loading, keep the pages `noindex`, and send signed-out users to login with the original path.
+  - Files: `src/pages/LibraryPage.jsx`, `src/pages/WatchHistory.jsx`, `src/pages/LoginPage.jsx`.
 
 ---
 

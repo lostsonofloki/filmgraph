@@ -502,6 +502,7 @@ $ git log --all --full-history -- .env
 - ✅ **Oracle Provider Metrics** - Analytics payload now tracks provider selection/filter outcomes for reliability tuning.
 - ✅ **UI Foundation Pass** - App shell header ownership unified and global page-shell/token normalization applied.
 - ✅ **Supabase Keep-Alive** - Shipped on production. Vercel Cron reads `upc_cache` three times at 01:00, 09:00, and 17:00 UTC. The route requires `CRON_SECRET`, which is set in Vercel Production.
+- ✅ **Search Console indexing (v1.13.7)** - `filmgraph.vercel.app` redirects page traffic to `https://filmgraph.app`. Production builds prerender crawler HTML with unique titles, and React drops those prerender tags on mount. Library and History wait for auth, stay `noindex`, and return signed-out users to login.
 
 ---
 
