@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { getSupabase } from '../supabaseClient';
@@ -24,6 +24,22 @@ function LoginPage() {
   const location = useLocation();
 
   const from = location.state?.from?.pathname || '/profile';
+
+  useEffect(() => {
+    document.title = 'Sign In | Filmgraph';
+    document.querySelectorAll('title').forEach((tag) => {
+      if (tag.textContent !== 'Sign In | Filmgraph') tag.remove();
+    });
+    const robotsTags = document.querySelectorAll('meta[name="robots"]');
+    if (robotsTags.length === 0) {
+      const meta = document.createElement('meta');
+      meta.setAttribute('name', 'robots');
+      meta.setAttribute('content', 'noindex,follow');
+      document.head.appendChild(meta);
+      return;
+    }
+    robotsTags.forEach((tag) => tag.setAttribute('content', 'noindex,follow'));
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

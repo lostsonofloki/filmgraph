@@ -13,7 +13,7 @@ function AboutPage() {
   return (
     <div className="about-page">
       <SeoHead
-        title="About Filmgraph"
+        title="About Filmgraph | Filmgraph"
         description="Filmgraph is a personal movie vault for logging, rating, and visualizing the films you watch."
         pathname="/about"
       />

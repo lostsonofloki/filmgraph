@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { getSupabase } from '../supabaseClient';
 import SeoHead from '../components/seo/SeoHead';
@@ -55,8 +55,9 @@ const buildMonthCells = (monthDate) => {
  * WatchHistory - Calendar view of watched movies with day drilldown
  */
 function WatchHistory() {
-  const { user, isAuthenticated } = useUser();
+  const { user, isAuthenticated, isLoading: authLoading } = useUser();
   const navigate = useNavigate();
+  const location = useLocation();
   const [movies, setMovies] = useState([]);
   const [moviesByDay, setMoviesByDay] = useState({});
   const [currentMonthDate, setCurrentMonthDate] = useState(() => {
@@ -111,13 +112,14 @@ function WatchHistory() {
   }, [user?.id]);
 
   useEffect(() => {
+    if (authLoading) return;
     if (!isAuthenticated || !user?.id) {
-      navigate('/login');
+      navigate('/login', { replace: true, state: { from: location } });
       return;
     }
 
     fetchMovies();
-  }, [user, isAuthenticated, navigate, fetchMovies]);
+  }, [authLoading, user, isAuthenticated, navigate, fetchMovies, location]);
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -149,6 +151,23 @@ function WatchHistory() {
     setSelectedDayKey(toLocalDayKey(now));
   };
 
+  if (authLoading) {
+    return (
+      <div className="watch-history">
+        <SeoHead
+          title="Watch History"
+          description="Review the movies you logged on Filmgraph in a calendar of watch history."
+          pathname="/history"
+          robots="noindex,follow"
+        />
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
+          <p>Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="watch-history">
@@ -161,7 +180,7 @@ function WatchHistory() {
         <div className="history-empty">
           <h1>Watch History</h1>
           <p>Sign in to review the movies you have logged.</p>
-          <Link to="/login">Sign in</Link>
+          <Link to="/login" state={{ from: location }}>Sign in</Link>
         </div>
       </div>
     );

@@ -22,7 +22,7 @@ const SORT_OPTIONS = [
 ];
 
 function LibraryPage() {
-  const { user, isAuthenticated } = useUser();
+  const { user, isAuthenticated, isLoading: authLoading } = useUser();
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
@@ -138,12 +138,13 @@ function LibraryPage() {
   }, [user?.id, activeTab]);
 
   useEffect(() => {
+    if (authLoading) return;
     if (!isAuthenticated) {
-      navigate('/login');
+      navigate('/login', { replace: true, state: { from: location } });
       return;
     }
     fetchMovies();
-  }, [isAuthenticated, navigate, fetchMovies]);
+  }, [authLoading, isAuthenticated, navigate, fetchMovies, location]);
 
   useEffect(() => {
     if (!selectedList?.id) return;
@@ -370,6 +371,23 @@ function LibraryPage() {
         ? 'Loading…'
         : `${sortedMovies.length} shown · ${movies.length} in this shelf`;
 
+  if (authLoading) {
+    return (
+      <div className="library-page">
+        <SeoHead
+          title="My Library"
+          description="Track watched films, watchlist picks, physical collection scans, and curated lists in your Filmgraph library."
+          pathname="/library"
+          robots="noindex,follow"
+        />
+        <div className="library-container">
+          <h1 className="library-title">My Library</h1>
+          <p>Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="library-page">
@@ -382,7 +400,7 @@ function LibraryPage() {
         <div className="library-container">
           <h1 className="library-title">My Library</h1>
           <p>Sign in to open your watched movies, watchlist, physical collection, and lists.</p>
-          <Link to="/login">Sign in</Link>
+          <Link to="/login" state={{ from: location }}>Sign in</Link>
         </div>
       </div>
     );
