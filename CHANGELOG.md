@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Canonical URLs always use `https://filmgraph.app`. About, Changelog, Library, Watch History, and Login now set page titles. Signed-out Library and History show a sign-in message instead of a blank page, and those private pages are marked `noindex`.
   - Files: `vercel.json`, `index.html`, `scripts/prerender-seo.mjs`, `src/seo/pageMeta.js`, `src/components/seo/SeoHead.jsx`, `src/pages/AboutPage.jsx`, `src/pages/ChangelogPage.jsx`, `src/pages/LibraryPage.jsx`, `src/pages/WatchHistory.jsx`, `src/pages/LoginPage.jsx`.
 
+- **Playwright CI can install dependencies again**
+  - The workflow ran `npm ci`, which exits immediately because this repo gitignores `package-lock.json`. The install step now uses `npm install`, matching the README.
+  - File: `.github/workflows/playwright.yml`.
+
 - **The next card's + buttons no longer sit on an open add-to-list menu**
   - On a phone, a later trending card painted its quick actions (z-index 5) over the open menu. The card with the menu open now stacks above neighboring cards. Search cards and library poster cells use the same open-card rule.
 
