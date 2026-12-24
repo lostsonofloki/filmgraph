@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { useLists } from '../context/ListContext';
 import { useToast } from '../context/ToastContext';
@@ -370,7 +370,23 @@ function LibraryPage() {
         ? 'Loading…'
         : `${sortedMovies.length} shown · ${movies.length} in this shelf`;
 
-  if (!isAuthenticated) return null;
+  if (!isAuthenticated) {
+    return (
+      <div className="library-page">
+        <SeoHead
+          title="My Library"
+          description="Track watched films, watchlist picks, physical collection scans, and curated lists in your Filmgraph library."
+          pathname="/library"
+          robots="noindex,follow"
+        />
+        <div className="library-container">
+          <h1 className="library-title">My Library</h1>
+          <p>Sign in to open your watched movies, watchlist, physical collection, and lists.</p>
+          <Link to="/login">Sign in</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="library-page">
@@ -378,6 +394,7 @@ function LibraryPage() {
         title="My Library"
         description="Track watched films, watchlist picks, physical collection scans, and curated lists in your Filmgraph library."
         pathname="/library"
+        robots="noindex,follow"
       />
       <div className="library-container">
         <header className="library-top">

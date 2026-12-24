@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { getSupabase } from '../supabaseClient';
+import SeoHead from '../components/seo/SeoHead';
 import './LoginPage.css';
 
 /**
@@ -79,6 +80,12 @@ function LoginPage() {
 
   return (
     <div className="login-page">
+      <SeoHead
+        title="Sign In"
+        description="Sign in to Filmgraph to open your movie library, watch history, and Oracle recommendations."
+        pathname="/login"
+        robots="noindex,follow"
+      />
       <div className="login-container">
         <div className="login-card">
           <div className="login-header">

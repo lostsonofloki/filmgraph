@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { getSupabase } from '../supabaseClient';
+import SeoHead from '../components/seo/SeoHead';
 import { toLocalDayKey } from '../utils/localDay';
 import './WatchHistory.css';
 
@@ -149,12 +150,32 @@ function WatchHistory() {
   };
 
   if (!isAuthenticated) {
-    return null;
+    return (
+      <div className="watch-history">
+        <SeoHead
+          title="Watch History"
+          description="Review the movies you logged on Filmgraph in a calendar of watch history."
+          pathname="/history"
+          robots="noindex,follow"
+        />
+        <div className="history-empty">
+          <h1>Watch History</h1>
+          <p>Sign in to review the movies you have logged.</p>
+          <Link to="/login">Sign in</Link>
+        </div>
+      </div>
+    );
   }
 
   if (isLoading) {
     return (
       <div className="watch-history">
+        <SeoHead
+          title="Watch History"
+          description="Review the movies you logged on Filmgraph in a calendar of watch history."
+          pathname="/history"
+          robots="noindex,follow"
+        />
         <div className="loading-state">
           <div className="loading-spinner"></div>
           <p>Loading your watch history...</p>
@@ -166,6 +187,12 @@ function WatchHistory() {
   if (movies.length === 0) {
     return (
       <div className="watch-history">
+        <SeoHead
+          title="Watch History"
+          description="Review the movies you logged on Filmgraph in a calendar of watch history."
+          pathname="/history"
+          robots="noindex,follow"
+        />
         <div className="history-empty">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <circle cx="12" cy="12" r="10" />
@@ -183,6 +210,12 @@ function WatchHistory() {
 
   return (
     <div className="watch-history">
+      <SeoHead
+        title="Watch History"
+        description="Review the movies you logged on Filmgraph in a calendar of watch history."
+        pathname="/history"
+        robots="noindex,follow"
+      />
       <div className="history-header">
         <h1>Watch History</h1>
         <p className="history-subtitle">

@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🐛 Fixed
 
+- **Search Console indexing: Vercel hostname and empty HTML shell**
+  - `filmgraph.vercel.app` now permanently redirects page requests to `https://filmgraph.app`, including the path. `/api/*` stays on the Vercel hostname so cron and API callers are not bounced.
+  - The production build writes route-specific HTML for the public pages, with a unique title, description, canonical URL, and visible body copy. Unknown app routes fall back to `app.html`, which still includes the same crawler-readable Filmgraph summary.
+  - Canonical URLs always use `https://filmgraph.app`. About, Changelog, Library, Watch History, and Login now set page titles. Signed-out Library and History show a sign-in message instead of a blank page, and those private pages are marked `noindex`.
+  - Files: `vercel.json`, `index.html`, `scripts/prerender-seo.mjs`, `src/seo/pageMeta.js`, `src/components/seo/SeoHead.jsx`, `src/pages/AboutPage.jsx`, `src/pages/ChangelogPage.jsx`, `src/pages/LibraryPage.jsx`, `src/pages/WatchHistory.jsx`, `src/pages/LoginPage.jsx`.
+
 - **The next card's + buttons no longer sit on an open add-to-list menu**
   - On a phone, a later trending card painted its quick actions (z-index 5) over the open menu. The card with the menu open now stacks above neighboring cards. Search cards and library poster cells use the same open-card rule.
 
