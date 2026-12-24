@@ -33,23 +33,23 @@ function renderHead(page) {
   const image = escapeHtml(DEFAULT_IMAGE);
   const canonicalTags = canonical
     ? `
-    <link rel="canonical" href="${canonical}" />
-    <meta property="og:url" content="${canonical}" />`
+    <link data-seo-prerender="true" rel="canonical" href="${canonical}" />
+    <meta data-seo-prerender="true" property="og:url" content="${canonical}" />`
     : "";
 
   return `<!-- seo:start -->
-    <title>${title}</title>
-    <meta name="description" content="${description}" />
-    <meta name="robots" content="${robots}" />${canonicalTags}
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="${SITE_NAME}" />
-    <meta property="og:title" content="${title}" />
-    <meta property="og:description" content="${description}" />
-    <meta property="og:image" content="${image}" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="${title}" />
-    <meta name="twitter:description" content="${description}" />
-    <meta name="twitter:image" content="${image}" />
+    <title data-seo-prerender="true">${title}</title>
+    <meta data-seo-prerender="true" name="description" content="${description}" />
+    <meta data-seo-prerender="true" name="robots" content="${robots}" />${canonicalTags}
+    <meta data-seo-prerender="true" property="og:type" content="website" />
+    <meta data-seo-prerender="true" property="og:site_name" content="${SITE_NAME}" />
+    <meta data-seo-prerender="true" property="og:title" content="${title}" />
+    <meta data-seo-prerender="true" property="og:description" content="${description}" />
+    <meta data-seo-prerender="true" property="og:image" content="${image}" />
+    <meta data-seo-prerender="true" name="twitter:card" content="summary" />
+    <meta data-seo-prerender="true" name="twitter:title" content="${title}" />
+    <meta data-seo-prerender="true" name="twitter:description" content="${description}" />
+    <meta data-seo-prerender="true" name="twitter:image" content="${image}" />
     <!-- seo:end -->`;
 }
 

@@ -68,7 +68,7 @@ export const PRERENDER_PAGES = [
   {
     path: "/about",
     file: "about/index.html",
-    title: "About Filmgraph | Filmgraph",
+    title: "About Filmgraph",
     heading: "About Filmgraph",
     description:
       "Filmgraph is a personal movie vault for logging, rating, and visualizing the films you watch.",
