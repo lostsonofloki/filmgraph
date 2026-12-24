@@ -4,7 +4,7 @@
  */
 
 // Application Version
-export const APP_VERSION = '1.13.6';
+export const APP_VERSION = '1.13.7';
 
 // Theme Colors
 export const THEME_COLORS = {

@@ -3,7 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Filmgraph - Your Personal Movie Logging & Visualization Platform" />
+    <!-- seo:start -->
+    <title data-seo-prerender="true">Filmgraph</title>
+    <meta data-seo-prerender="true" name="description" content="Filmgraph is a personal movie logging and visualization platform. Browse trending films, search titles, and keep a private watch history." />
+    <meta data-seo-prerender="true" name="robots" content="index,follow" />
+    <link data-seo-prerender="true" rel="canonical" href="https://filmgraph.app/" />
+    <meta data-seo-prerender="true" property="og:type" content="website" />
+    <meta data-seo-prerender="true" property="og:site_name" content="Filmgraph" />
+    <meta data-seo-prerender="true" property="og:title" content="Filmgraph" />
+    <meta data-seo-prerender="true" property="og:description" content="Filmgraph is a personal movie logging and visualization platform. Browse trending films, search titles, and keep a private watch history." />
+    <meta data-seo-prerender="true" property="og:url" content="https://filmgraph.app/" />
+    <meta data-seo-prerender="true" property="og:image" content="https://filmgraph.app/pwa-512.svg" />
+    <meta data-seo-prerender="true" name="twitter:card" content="summary" />
+    <meta data-seo-prerender="true" name="twitter:title" content="Filmgraph" />
+    <meta data-seo-prerender="true" name="twitter:description" content="Filmgraph is a personal movie logging and visualization platform. Browse trending films, search titles, and keep a private watch history." />
+    <meta data-seo-prerender="true" name="twitter:image" content="https://filmgraph.app/pwa-512.svg" />
+    <!-- seo:end -->
     <meta name="google-site-verification" content="XhdUN6jUNlwh65iA7gfpNYpM-VLYSUaOtS1vmS48Tv8" />
     <meta name="theme-color" content="#991b1b" />
     <link rel="manifest" href="/manifest.json" />
@@ -12,7 +27,6 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Filmgraph</title>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-V9YRL159CM"></script>
     <script>
@@ -25,9 +39,60 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+    <style>
+      .seo-fallback {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 4rem;
+        color: #f5f7fb;
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.5;
+      }
+      .seo-fallback-brand {
+        margin: 0 0 0.75rem;
+        color: #f97316;
+        font-family: system-ui, sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .seo-fallback h1 {
+        margin: 0 0 0.75rem;
+        font-size: 2rem;
+      }
+      .seo-fallback p {
+        margin: 0 0 1.25rem;
+        color: #d5dbe6;
+      }
+      .seo-fallback ul {
+        margin: 0;
+        padding-left: 1.1rem;
+      }
+      .seo-fallback a {
+        color: #fdba74;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- seo-body:start -->
+      <main class="seo-fallback">
+        <p class="seo-fallback-brand">Filmgraph</p>
+        <h1>Filmgraph</h1>
+        <p>Filmgraph is a personal movie logging and visualization platform. Browse trending films, search titles, and keep a private watch history.</p>
+        <nav aria-label="Filmgraph pages">
+          <ul>
+            <li><a href="/">Trending movies</a></li>
+            <li><a href="/search">Search movies</a></li>
+            <li><a href="/discover">Oracle discovery</a></li>
+            <li><a href="/about">About Filmgraph</a></li>
+            <li><a href="/changelog">Changelog</a></li>
+          </ul>
+        </nav>
+      </main>
+      <!-- seo-body:end -->
+    </div>
     <script type="module" src="/src/index.jsx"></script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import ReportBugButton from '../components/ReportBugButton';
+import SeoHead from '../components/seo/SeoHead';
 import { APP_VERSION } from '../constants';
 import './AboutPage.css';
 
@@ -11,6 +12,11 @@ const VERSION = APP_VERSION;
 function AboutPage() {
   return (
     <div className="about-page">
+      <SeoHead
+        title="About Filmgraph | Filmgraph"
+        description="Filmgraph is a personal movie vault for logging, rating, and visualizing the films you watch."
+        pathname="/about"
+      />
       <div className="about-container">
         {/* Header */}
         <header className="about-header">

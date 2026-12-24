@@ -4,16 +4,11 @@ const DEFAULT_SITE_URL = "https://filmgraph.app";
 const DEFAULT_IMAGE = `${DEFAULT_SITE_URL}/pwa-512.svg`;
 
 function normalizeUrl(pathname = "/") {
-  const origin =
-    typeof window !== "undefined" && window.location?.origin
-      ? window.location.origin
-      : DEFAULT_SITE_URL;
-
   if (pathname.startsWith("http://") || pathname.startsWith("https://")) {
     return pathname;
   }
 
-  return `${origin}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
+  return `${DEFAULT_SITE_URL}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
 }
 
 function SeoHead({
@@ -23,6 +18,7 @@ function SeoHead({
   image,
   type = "website",
   jsonLd,
+  robots = "index,follow",
 }) {
   const canonicalUrl = normalizeUrl(pathname);
   const ogImage = image || DEFAULT_IMAGE;
@@ -34,6 +30,7 @@ function SeoHead({
     <Helmet prioritizeSeoTags>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
+      <meta name="robots" content={robots} />
       <link rel="canonical" href={canonicalUrl} />
 
       <meta property="og:type" content={type} />

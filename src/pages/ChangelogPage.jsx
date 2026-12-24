@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import SeoHead from '../components/seo/SeoHead';
 import { APP_VERSION } from '../constants';
 import './ChangelogPage.css';
 
@@ -8,6 +9,11 @@ import './ChangelogPage.css';
 function ChangelogPage() {
   return (
     <div className="changelog-page">
+      <SeoHead
+        title="Changelog"
+        description="Read notable Filmgraph product changes, fixes, and release notes."
+        pathname="/changelog"
+      />
       <div className="changelog-container">
         {/* Header */}
         <header className="changelog-header">
